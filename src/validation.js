@@ -1,0 +1,107 @@
+"use strict";
+const types = ["component", "provided", "required", "port", "note"];
+const UML = require("../public/js/uml-rules");
+const relations = UML.types;
+const colors = [
+  "#ffffff",
+  "#e0edff",
+  "#dcfce7",
+  "#fef3c7",
+  "#f3e8ff",
+  "#ffe4e6",
+];
+const fail = (message) => {
+  const e = new Error(message);
+  e.status = 400;
+  throw e;
+};
+function string(value, max, label) {
+  if (
+    typeof value !== "string" ||
+    !value.trim() ||
+    [...value.trim()].length > max ||
+    /[\u0000-\u001f\u007f]/.test(value)
+  )
+    fail(`${label}: valor obligatorio de hasta ${max} caracteres.`);
+  return value.trim();
+}
+const { personName, email, password } = require("../public/js/account-rules");
+function id(v) {
+  if (!/^[1-9]\d{0,9}$/.test(String(v)) || Number(v) > 4294967295)
+    fail("Identificador inválido.");
+  return Number(v);
+}
+function key(v) {
+  if (typeof v !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(v))
+    fail("Identificador de elemento inválido.");
+  return v;
+}
+function num(v, min, max) {
+  if (typeof v !== "number" || !Number.isFinite(v) || v < min || v > max)
+    fail("Coordenada o dimensión inválida.");
+  return v;
+}
+function label(v, max = 200) {
+  if (
+    typeof v !== "string" ||
+    [...v].length > max ||
+    /[\u0000-\u0008\u000b-\u001f\u007f]/.test(v)
+  )
+    fail("Texto inválido.");
+  return v;
+}
+function diagram(v) {
+  if (
+    !v ||
+    typeof v !== "object" ||
+    Array.isArray(v) ||
+    v.version !== 1 ||
+    !Array.isArray(v.nodes) ||
+    !Array.isArray(v.edges) ||
+    v.nodes.length > 400 ||
+    v.edges.length > 800
+  )
+    fail("Formato de diagrama inválido o demasiado grande.");
+  const ids = new Set();
+  const nodes = v.nodes.map((n) => {
+    if (!n || !types.includes(n.type)) fail("Tipo de elemento no admitido.");
+    const k = key(n.id);
+    if (ids.has(k)) fail("Elementos duplicados.");
+    ids.add(k);
+    return {
+      id: k,
+      type: n.type,
+      x: num(n.x, -10000, 10000),
+      y: num(n.y, -10000, 10000),
+      w: num(n.w, 10, 1600),
+      h: num(n.h, 10, 1600),
+      label: label(n.label),
+      color: colors.includes(n.color) ? n.color : "#ffffff",
+      parent: n.parent == null ? null : key(n.parent),
+    };
+  });
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  for (const n of nodes)
+    if (
+      n.parent !== null &&
+      (!["port", "provided", "required"].includes(n.type) ||
+        byId.get(n.parent)?.type !== "component")
+    )
+      fail("El elemento debe estar asociado a un componente.");
+  const edgeIds = new Set();
+  const edges = v.edges.map((e) => {
+    if (!e || !relations.includes(e.type)) fail("Relación no admitida.");
+    const k = key(e.id);
+    if (edgeIds.has(k) || ids.has(k)) fail("Relaciones duplicadas.");
+    edgeIds.add(k);
+    const source = key(e.source),
+      target = key(e.target);
+    if (!ids.has(source) || !ids.has(target) || source === target)
+      fail("Extremos de relación inválidos.");
+    return { id: k, type: e.type, source, target, label: label(e.label, 150) };
+  });
+  const issue = UML.diagramIssue({ nodes, edges });
+  if (issue) fail(issue);
+  return { version: 1, nodes, edges };
+}
+module.exports = { string, personName, email, password, id, diagram, fail };

@@ -1,0 +1,31 @@
+node_modules/
+
+# Entorno y secretos locales
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Registros y artefactos generados
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+coverage/
+.nyc_output/
+
+# Datos y respaldos locales
+*.dump
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+*.sql.bak
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db

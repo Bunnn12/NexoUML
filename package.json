@@ -1,0 +1,25 @@
+{
+  "name": "nexouml",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Editor web de diagramas de componentes UML",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/validation.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "argon2": "^0.44.0",
+    "dotenv": "^16.5.0",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "express-mysql-session": "^3.0.3",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "jspdf": "^3.0.3",
+    "mysql2": "^3.14.1"
+  }
+}

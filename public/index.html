@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NexoUML · Editor UML</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <script src="/js/common.js" defer></script>
+    <script src="/js/account-rules.js" defer></script>
+    <script src="/js/auth.js" defer></script>
+  </head>
+  <body class="auth-body">
+    <main class="auth-layout">
+      <section class="auth-hero">
+        <a class="brand light" href="/">
+          <span class="brand-mark">N</span>
+          NexoUML<span class="brand-dot">.</span>
+        </a>
+        <div class="hero-content">
+          <span class="eyebrow">ESPACIO DE MODELADO UML</span>
+          <h1>De la arquitectura<br />al diagrama.</h1>
+          <p>
+            Diseña, conecta y documenta los componentes de tu software en un
+            espacio de trabajo sencillo.
+          </p>
+          <svg class="hero-diagram" viewBox="0 0 480 240" aria-hidden="true">
+            <g fill="none" stroke="#7890ad" stroke-width="1.5">
+              <path
+                d="M167 76H219 M239 76H287 M352 109V165"
+                stroke-dasharray="5 4"
+              />
+              <circle cx="229" cy="76" r="8" />
+              <path d="M346 158l6 7 6-7" />
+              <rect
+                x="20"
+                y="42"
+                width="147"
+                height="68"
+                rx="5"
+                fill="#1b304a"
+              />
+              <rect
+                x="287"
+                y="42"
+                width="150"
+                height="68"
+                rx="5"
+                fill="#1b304a"
+              />
+              <rect
+                x="287"
+                y="165"
+                width="150"
+                height="60"
+                rx="5"
+                fill="#1b304a"
+              />
+            </g>
+            <g fill="#cfdbed" text-anchor="middle" font-size="12">
+              <text x="93" y="68">«component»</text>
+              <text x="93" y="89" font-weight="bold">Frontend</text>
+              <text x="362" y="68">«component»</text>
+              <text x="362" y="89" font-weight="bold">Servicios</text>
+              <text x="362" y="189">«component»</text>
+              <text x="362" y="208" font-weight="bold">Persistencia</text>
+            </g>
+          </svg>
+        </div>
+        <p class="hero-foot">DIAGRAMAS DE COMPONENTES · UML 2</p>
+      </section>
+      <section class="auth-form-area">
+        <div class="auth-panel">
+          <div class="eyebrow accent">TU ESPACIO PERSONAL</div>
+          <h2 id="auth-title">Inicia sesión</h2>
+          <p id="auth-subtitle" class="muted">
+            Continúa con tus proyectos y diagramas.
+          </p>
+          <form
+            id="auth-form"
+            autocomplete="off"
+            novalidate
+            data-lpignore="true"
+            data-1p-ignore
+            data-bwignore="true"
+            data-protonpass-ignore="true"
+            data-keeper-ignore="true"
+            data-dashlane-ignore="true"
+          >
+            <div id="name-fields" class="field-row hidden">
+              <label>
+                Nombre
+                <input
+                  id="nombre"
+                  name="nombre"
+                  maxlength="100"
+                  autocomplete="off"
+                  data-lpignore="true"
+                  data-1p-ignore
+                  data-bwignore="true"
+                  data-protonpass-ignore="true"
+                  data-keeper-ignore="true"
+                  data-dashlane-ignore="true"
+                />
+              </label>
+              <label>
+                Apellido
+                <input
+                  id="apellido"
+                  name="apellido"
+                  maxlength="100"
+                  autocomplete="off"
+                  data-lpignore="true"
+                  data-1p-ignore
+                  data-bwignore="true"
+                  data-protonpass-ignore="true"
+                  data-keeper-ignore="true"
+                  data-dashlane-ignore="true"
+                />
+              </label>
+            </div>
+            <label>
+              Correo electrónico
+              <input
+                id="correo"
+                type="email"
+                name="correo"
+                required
+                maxlength="254"
+                autocomplete="off"
+                data-lpignore="true"
+                data-1p-ignore
+                data-bwignore="true"
+                data-protonpass-ignore="true"
+                data-keeper-ignore="true"
+                data-dashlane-ignore="true"
+                placeholder="nombre@correo.com"
+              />
+            </label>
+            <label>
+              Contraseña
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                maxlength="256"
+                autocomplete="off"
+                data-lpignore="true"
+                data-1p-ignore
+                data-bwignore="true"
+                data-protonpass-ignore="true"
+                data-keeper-ignore="true"
+                data-dashlane-ignore="true"
+                placeholder="Tu contraseña"
+              />
+            </label>
+            <p id="password-help" class="hint hidden">
+              Usa entre 15 y 128 caracteres. Puedes utilizar una frase larga.
+            </p>
+            <p id="auth-error" class="message" role="alert"></p>
+            <button class="primary full" id="submit-auth" type="submit">
+              Entrar a mi espacio
+            </button>
+          </form>
+          <p class="switch-auth">
+            <span id="switch-text">¿Todavía no tienes cuenta?</span>
+            <button class="link-button" id="switch-mode" type="button">
+              Regístrate
+            </button>
+          </p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
