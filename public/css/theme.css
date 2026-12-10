@@ -1,0 +1,230 @@
+/* Botón de cambio de tema */
+
+.theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    padding: 0 !important;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.auth-form-area {
+    position: relative;
+    padding-top: 76px;
+}
+
+.auth-form-area .theme-toggle {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+}
+
+/* Paleta del modo nocturno */
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --ink: #e2e8f0;
+    --muted: #9eacc0;
+    --blue: #7daaff;
+    --line: #344157;
+    --paper: #1b2536;
+    --red: #fda4af;
+
+    color: var(--ink);
+    background: #101827;
+}
+
+/* Fondos y paneles */
+
+[data-theme="dark"] :is(
+    .auth-form-area,
+    .topbar,
+    .editor-header,
+    .toolbar,
+    .palette,
+    .properties,
+    .editor-footer,
+    .diagram-card,
+    .empty,
+    dialog,
+    .secondary,
+    .palette-button
+) {
+    background: var(--paper);
+    color: var(--ink);
+}
+
+/* Campos de texto */
+
+[data-theme="dark"] :is(input, textarea, select) {
+    background: #121c2b;
+    color: var(--ink);
+    border-color: var(--line);
+}
+
+[data-theme="dark"] .title-input {
+    border-color: transparent;
+}
+
+[data-theme="dark"] .title-input:is(:hover, :focus) {
+    border-color: var(--line);
+}
+
+/* Botones principales */
+
+[data-theme="dark"] :is(.primary, .brand-mark) {
+    background: #285bc4;
+    color: #fff;
+    border-color: #285bc4;
+}
+
+[data-theme="dark"] .primary:hover:not(:disabled) {
+    background: #326cdb;
+}
+
+/* Herramientas y botones secundarios */
+
+[data-theme="dark"] :is(
+    .tool,
+    .side-heading,
+    .glyph,
+    .toolbar-label,
+    .editor-footer
+) {
+    color: var(--muted);
+}
+
+[data-theme="dark"] :is(
+    .secondary:hover:not(:disabled),
+    .tool:hover,
+    .tool.active,
+    .palette-button:hover,
+    .palette-button.active
+) {
+    background: #293b57;
+    border-color: #47618b;
+    color: #a8c8ff;
+}
+
+/* Perfil y tarjetas de diagramas */
+
+[data-theme="dark"] :is(
+    .diagram-title,
+    .diagram-info
+) {
+    color: var(--ink);
+}
+
+[data-theme="dark"] .count {
+    background: #293b57;
+    color: #b4cdff;
+}
+
+[data-theme="dark"] .empty {
+    border-color: var(--line);
+}
+
+[data-theme="dark"] .diagram-thumb {
+    background:
+        radial-gradient(
+            #36455a 1px,
+            transparent 1px
+        ) 0 0 / 14px 14px,
+        #121c2b;
+}
+
+[data-theme="dark"] .diagram-thumb svg g {
+    fill: #263b58;
+    stroke: #9ab9ee;
+}
+
+/* Alertas y mensajes */
+
+[data-theme="dark"] .danger {
+    background: #412331;
+    border-color: #753c51;
+    color: var(--red);
+}
+
+[data-theme="dark"] .danger:hover {
+    background: #5b2c40;
+}
+
+[data-theme="dark"] #editor-message {
+    color: var(--red);
+}
+
+[data-theme="dark"] :is(
+    .message.success,
+    #editor-message.success
+) {
+    color: #86efac;
+}
+
+[data-theme="dark"] dialog::backdrop {
+    background: #020617b3;
+}
+
+/* Lienzo del editor */
+
+[data-theme="dark"] .canvas-wrap {
+    background: #111b2b;
+}
+
+[data-theme="dark"] .canvas-hint {
+    background: #1b2536ed;
+    color: var(--muted);
+}
+
+[data-theme="dark"] #grid circle {
+    fill: #37465e;
+}
+
+/* Bordes y relaciones UML */
+
+[data-theme="dark"] #scene [stroke="#43556e"] {
+    stroke: #a9b9d1;
+}
+
+/* Textos de los diagramas */
+
+[data-theme="dark"] #scene text {
+    fill: #e2e8f0;
+}
+
+[data-theme="dark"] #scene text[stroke="#fff"] {
+    stroke: #111b2b;
+}
+
+/* Colores de los componentes */
+
+[data-theme="dark"] #scene :is(
+    [fill="#ffffff"],
+    [fill="#fff"]
+) {
+    fill: #26354a;
+}
+
+[data-theme="dark"] #scene [fill="#e0edff"] {
+    fill: #294675;
+}
+
+[data-theme="dark"] #scene [fill="#dcfce7"] {
+    fill: #235344;
+}
+
+[data-theme="dark"] #scene [fill="#fef3c7"] {
+    fill: #594722;
+}
+
+[data-theme="dark"] #scene [fill="#f3e8ff"] {
+    fill: #483660;
+}
+
+[data-theme="dark"] #scene [fill="#ffe4e6"] {
+    fill: #61384b;
+}
