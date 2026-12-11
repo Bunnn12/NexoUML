@@ -1,223 +1,576 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>Editor · NexoUML</title>
-    <link rel="stylesheet" href="/css/styles.css" />
+
+    <link rel="stylesheet" href="/css/styles.css">
+
     <script src="/vendor/jspdf/jspdf.umd.min.js" defer></script>
     <script src="/js/common.js" defer></script>
     <script src="/js/uml-rules.js" defer></script>
+    <script src="/js/usecase-rules.js" defer></script>
+    <script src="/js/usecase-editor.js" defer></script>
     <script src="/js/editor.js" defer></script>
-  </head>
-  <body class="editor-body">
+
+</head>
+
+<body class="editor-body">
+
     <header class="editor-header">
-      <a class="brand" href="/perfil.html" title="Volver a mis diagramas">
-        <span class="brand-mark">N</span>
-        <span class="editor-brand-text"
-          >NexoUML<span class="brand-dot">.</span></span
+
+        <a
+            class="brand"
+            href="/perfil.html"
+            title="Volver a mis diagramas"
         >
-      </a>
-      <span class="header-divider"></span>
-      <a class="back-link" href="/perfil.html">← Mis diagramas</a>
-      <input
-        id="title-input"
-        class="title-input"
-        maxlength="150"
-        aria-label="Nombre del diagrama"
-        placeholder="Nombre del diagrama"
-      />
-      <div class="top-actions">
-        <span id="save-status" class="muted" role="status">Cargando…</span>
-        <button id="save" class="primary" disabled>Guardar</button>
-        <select
-          id="export"
-          aria-label="Exportar diagrama"
-          class="secondary"
-          disabled
+
+            <span class="brand-mark">N</span>
+
+            <span class="editor-brand-text">
+                NexoUML<span class="brand-dot">.</span>
+            </span>
+
+        </a>
+
+        <span class="header-divider"></span>
+
+        <a class="back-link" href="/perfil.html">
+            ← Mis diagramas
+        </a>
+
+        <input
+            id="title-input"
+            class="title-input"
+            maxlength="150"
+            aria-label="Nombre del diagrama"
+            placeholder="Nombre del diagrama"
         >
-          <option value="">Exportar ▾</option>
-          <option value="png">Imagen PNG</option>
-          <option value="jpg">Imagen JPG</option>
-          <option value="pdf">Documento PDF</option>
-        </select>
-      </div>
-    </header>
-    <div class="toolbar">
-      <button
-        id="select-tool"
-        class="tool active"
-        title="Seleccionar y mover (Esc)"
-      >
-        ↖ Selección
-      </button>
-      <button id="pan-tool" class="tool" title="Desplazar lienzo">
-        ✋ Mover lienzo
-      </button>
-      <span class="separator"></span>
-      <button id="undo" class="tool" title="Deshacer (Ctrl+Z)">
-        ↶ Deshacer
-      </button>
-      <button id="redo" class="tool" title="Rehacer (Ctrl+Y)">↷ Rehacer</button>
-      <button
-        id="delete"
-        class="tool danger-text"
-        title="Eliminar selección (Supr)"
-      >
-        ⌫ Eliminar
-      </button>
-      <span class="separator"></span>
-      <button id="zoom-out" class="tool" aria-label="Alejar">−</button>
-      <span id="zoom-value">100%</span>
-      <button id="zoom-in" class="tool" aria-label="Acercar">＋</button>
-      <button id="fit" class="tool">Ajustar</button>
-      <span class="toolbar-spacer"></span>
-      <span class="toolbar-label">UML · COMPONENTES</span>
-    </div>
-    <main class="editor-workspace">
-      <aside class="palette">
-        <div class="side-heading">ELEMENTOS UML</div>
-        <p class="hint">Arrastra al lienzo o selecciona y haz clic.</p>
-        <button class="palette-button" draggable="true" data-node="component">
-          <span class="glyph component-glyph">▣</span> Componente
-        </button>
-        <button class="palette-button" draggable="true" data-node="provided">
-          <span class="glyph">─○</span> Interfaz provista
-        </button>
-        <button class="palette-button" draggable="true" data-node="required">
-          <span class="glyph">─⊂</span> Interfaz requerida
-        </button>
-        <button class="palette-button" draggable="true" data-node="port">
-          <span class="glyph">□</span> Puerto
-        </button>
-        <button class="palette-button" draggable="true" data-node="note">
-          <span class="glyph">▤</span> Nota
-        </button>
-        <div class="side-heading relation-heading">RELACIONES</div>
-        <p class="hint">Selecciona origen y destino.</p>
-        <button class="palette-button" data-edge="dependency">
-          <span class="glyph">⇢</span> Dependencia
-        </button>
-        <button class="palette-button" data-edge="assembly">
-          <span class="glyph">○⊂</span> Ensamblaje
-        </button>
-        <button class="palette-button" data-edge="realization">
-          <span class="glyph">⇢</span> Realización de componente
-        </button>
-        <button class="palette-button" data-edge="association">
-          <span class="glyph">─</span> Asociación
-        </button>
-        <button class="palette-button" data-edge="annotation">
-          <span class="glyph">┄</span> Anotación
-        </button>
-        <div class="palette-foot">
-          <strong>Atajos</strong>
-          <p>
-            Ctrl + S · Guardar<br />
-            Ctrl + Z · Deshacer<br />
-            Doble clic · Editar texto<br />
-            Supr · Eliminar<br />
-            Esc · Cancelar herramienta
-          </p>
-        </div>
-      </aside>
-      <section class="canvas-wrap">
-        <svg
-          id="canvas"
-          xmlns="http://www.w3.org/2000/svg"
-          tabindex="0"
-          aria-label="Lienzo de diagramas"
-        >
-          <defs id="canvas-defs">
-            <pattern
-              id="grid"
-              width="24"
-              height="24"
-              patternUnits="userSpaceOnUse"
+
+        <div class="top-actions">
+
+            <span id="save-status" class="muted" role="status">
+                Cargando…
+            </span>
+
+            <button id="save" class="primary" disabled>
+                Guardar
+            </button>
+
+            <select
+                id="export"
+                aria-label="Exportar diagrama"
+                class="secondary"
+                disabled
             >
-              <circle cx="1" cy="1" r="0.85" fill="#c5cfdb" />
-            </pattern>
-          </defs>
-          <rect id="grid-bg" width="100%" height="100%" fill="url(#grid)" />
-          <g id="scene"></g>
-          <g id="overlay"></g>
-        </svg>
-        <div id="canvas-hint" class="canvas-hint">
-          Selecciona un elemento de la izquierda para comenzar.
+
+                <option value="">Exportar ▾</option>
+                <option value="png">Imagen PNG</option>
+                <option value="jpg">Imagen JPG</option>
+                <option value="pdf">Documento PDF</option>
+
+            </select>
+
         </div>
-      </section>
-      <aside class="properties">
-        <div class="side-heading">PROPIEDADES</div>
-        <div id="no-selection" class="no-selection">
-          <span>↖</span>
-          <p>Selecciona un elemento para editar sus propiedades.</p>
-        </div>
-        <div id="props" class="hidden">
-          <p id="element-type" class="property-type"></p>
-          <label>
-            Nombre / etiqueta
-            <textarea id="prop-label" maxlength="200" rows="3"></textarea>
-          </label>
-          <div id="node-props">
-            <label id="color-field">
-              Color
-              <select id="prop-color">
-                <option value="#ffffff">Blanco</option>
-                <option value="#e0edff">Azul</option>
-                <option value="#dcfce7">Verde</option>
-                <option value="#fef3c7">Amarillo</option>
-                <option value="#f3e8ff">Violeta</option>
-                <option value="#ffe4e6">Rosa</option>
-              </select>
-            </label>
-            <div id="size-fields" class="field-row">
-              <label
-                >Ancho<input id="prop-w" type="number" min="40" max="1600"
-              /></label>
-              <label
-                >Alto<input id="prop-h" type="number" min="30" max="1600"
-              /></label>
+
+    </header>
+
+    <div class="toolbar">
+
+        <button
+            id="select-tool"
+            class="tool active"
+            title="Seleccionar y mover (Esc)"
+        >
+            ↖ Selección
+        </button>
+
+        <button
+            id="pan-tool"
+            class="tool"
+            title="Desplazar lienzo"
+        >
+            ✋ Mover lienzo
+        </button>
+
+        <span class="separator"></span>
+
+        <button
+            id="undo"
+            class="tool"
+            title="Deshacer (Ctrl+Z)"
+        >
+            ↶ Deshacer
+        </button>
+
+        <button
+            id="redo"
+            class="tool"
+            title="Rehacer (Ctrl+Y)"
+        >
+            ↷ Rehacer
+        </button>
+
+        <button
+            id="delete"
+            class="tool danger-text"
+            title="Eliminar selección (Supr)"
+        >
+            ⌫ Eliminar
+        </button>
+
+        <span class="separator"></span>
+
+        <button
+            id="zoom-out"
+            class="tool"
+            aria-label="Alejar"
+        >
+            −
+        </button>
+
+        <span id="zoom-value">100%</span>
+
+        <button
+            id="zoom-in"
+            class="tool"
+            aria-label="Acercar"
+        >
+            ＋
+        </button>
+
+        <button id="fit" class="tool">
+            Ajustar
+        </button>
+
+        <span class="toolbar-spacer"></span>
+
+        <span class="toolbar-label">
+            UML · COMPONENTES
+        </span>
+
+    </div>
+
+    <main class="editor-workspace">
+
+        <aside class="palette">
+
+            <div class="side-heading">
+                ELEMENTOS UML
             </div>
-            <label id="parent-field">
-              Componente asociado
-              <select id="prop-parent"></select>
-            </label>
-          </div>
-          <button id="prop-delete" class="danger full">
-            Eliminar elemento
-          </button>
-        </div>
-      </aside>
+
+            <p class="hint">
+                Arrastra al lienzo o selecciona y haz clic.
+            </p>
+
+            <!-- Elementos de componentes -->
+
+            <button
+                class="palette-button"
+                draggable="true"
+                data-kind="componentes"
+                data-node="component"
+            >
+                <span class="glyph component-glyph">▣</span>
+                Componente
+            </button>
+
+            <button
+                class="palette-button"
+                draggable="true"
+                data-kind="componentes"
+                data-node="provided"
+            >
+                <span class="glyph">─○</span>
+                Interfaz provista
+            </button>
+
+            <button
+                class="palette-button"
+                draggable="true"
+                data-kind="componentes"
+                data-node="required"
+            >
+                <span class="glyph">─⊂</span>
+                Interfaz requerida
+            </button>
+
+            <button
+                class="palette-button"
+                draggable="true"
+                data-kind="componentes"
+                data-node="port"
+            >
+                <span class="glyph">□</span>
+                Puerto
+            </button>
+
+            <!-- Elementos de casos de uso -->
+
+            <button
+                class="palette-button hidden"
+                draggable="true"
+                data-kind="casos_uso"
+                data-node="actor"
+            >
+                <span class="glyph">♙</span>
+                Actor
+            </button>
+
+            <button
+                class="palette-button hidden"
+                draggable="true"
+                data-kind="casos_uso"
+                data-node="usecase"
+            >
+                <span class="glyph">⬭</span>
+                Caso de uso
+            </button>
+
+            <button
+                class="palette-button hidden"
+                draggable="true"
+                data-kind="casos_uso"
+                data-node="system"
+            >
+                <span class="glyph">▭</span>
+                Límite del sistema
+            </button>
+
+            <!-- Elementos compartidos -->
+
+            <button
+                class="palette-button"
+                draggable="true"
+                data-node="note"
+            >
+                <span class="glyph">▤</span>
+                Nota
+            </button>
+
+            <div class="side-heading relation-heading">
+                RELACIONES
+            </div>
+
+            <p class="hint">
+                Selecciona origen y destino.
+            </p>
+
+            <!-- Relaciones de componentes -->
+
+            <button
+                class="palette-button"
+                data-kind="componentes"
+                data-edge="dependency"
+            >
+                <span class="glyph">⇢</span>
+                Dependencia
+            </button>
+
+            <button
+                class="palette-button"
+                data-kind="componentes"
+                data-edge="assembly"
+            >
+                <span class="glyph">○⊂</span>
+                Ensamblaje
+            </button>
+
+            <button
+                class="palette-button"
+                data-kind="componentes"
+                data-edge="realization"
+            >
+                <span class="glyph">⇢</span>
+                Realización de componente
+            </button>
+
+            <!-- Asociación compartida -->
+
+            <button
+                class="palette-button"
+                data-edge="association"
+            >
+                <span class="glyph">─</span>
+                Asociación
+            </button>
+
+            <!-- Relaciones de casos de uso -->
+
+            <button
+                class="palette-button hidden"
+                data-kind="casos_uso"
+                data-edge="include"
+            >
+                <span class="glyph">⇢</span>
+                Inclusión
+            </button>
+
+            <button
+                class="palette-button hidden"
+                data-kind="casos_uso"
+                data-edge="extend"
+            >
+                <span class="glyph">⇢</span>
+                Extensión
+            </button>
+
+            <button
+                class="palette-button hidden"
+                data-kind="casos_uso"
+                data-edge="generalization"
+            >
+                <span class="glyph">▷</span>
+                Generalización
+            </button>
+
+            <button
+                class="palette-button"
+                data-edge="annotation"
+            >
+                <span class="glyph">┄</span>
+                Anotación
+            </button>
+
+            <div class="palette-foot">
+
+                <strong>Atajos</strong>
+
+                <p>
+                    Ctrl + S · Guardar<br>
+                    Ctrl + Z · Deshacer<br>
+                    Doble clic · Editar texto<br>
+                    Supr · Eliminar<br>
+                    Esc · Cancelar herramienta
+                </p>
+
+            </div>
+
+        </aside>
+
+        <!-- Lienzo de diagramas -->
+
+        <section class="canvas-wrap">
+
+            <svg
+                id="canvas"
+                xmlns="http://www.w3.org/2000/svg"
+                tabindex="0"
+                aria-label="Lienzo de diagramas"
+            >
+
+                <defs id="canvas-defs">
+
+                    <pattern
+                        id="grid"
+                        width="24"
+                        height="24"
+                        patternUnits="userSpaceOnUse"
+                    >
+
+                        <circle
+                            cx="1"
+                            cy="1"
+                            r="0.85"
+                            fill="#c5cfdb"
+                        />
+
+                    </pattern>
+
+                </defs>
+
+                <rect
+                    id="grid-bg"
+                    width="100%"
+                    height="100%"
+                    fill="url(#grid)"
+                />
+
+                <g id="scene"></g>
+
+                <g id="overlay"></g>
+
+            </svg>
+
+            <div id="canvas-hint" class="canvas-hint">
+                Selecciona un elemento de la izquierda para comenzar.
+            </div>
+
+        </section>
+
+        <!-- Propiedades -->
+
+        <aside class="properties">
+
+            <div class="side-heading">
+                PROPIEDADES
+            </div>
+
+            <div id="no-selection" class="no-selection">
+
+                <span>↖</span>
+
+                <p>
+                    Selecciona un elemento para editar sus propiedades.
+                </p>
+
+            </div>
+
+            <div id="props" class="hidden">
+
+                <p id="element-type" class="property-type"></p>
+
+                <label>
+
+                    Nombre / etiqueta
+
+                    <textarea
+                        id="prop-label"
+                        maxlength="200"
+                        rows="3"
+                    ></textarea>
+
+                </label>
+
+                <div id="node-props">
+
+                    <label id="color-field">
+
+                        Color
+
+                        <select id="prop-color">
+
+                            <option value="#ffffff">Blanco</option>
+                            <option value="#e0edff">Azul</option>
+                            <option value="#dcfce7">Verde</option>
+                            <option value="#fef3c7">Amarillo</option>
+                            <option value="#f3e8ff">Violeta</option>
+                            <option value="#ffe4e6">Rosa</option>
+
+                        </select>
+
+                    </label>
+
+                    <div id="size-fields" class="field-row">
+
+                        <label>
+
+                            Ancho
+
+                            <input
+                                id="prop-w"
+                                type="number"
+                                min="40"
+                                max="1600"
+                            >
+
+                        </label>
+
+                        <label>
+
+                            Alto
+
+                            <input
+                                id="prop-h"
+                                type="number"
+                                min="30"
+                                max="1600"
+                            >
+
+                        </label>
+
+                    </div>
+
+                    <label id="parent-field">
+
+                        Componente asociado
+
+                        <select id="prop-parent"></select>
+
+                    </label>
+
+                </div>
+
+                <button
+                    id="prop-delete"
+                    class="danger full"
+                >
+                    Eliminar elemento
+                </button>
+
+            </div>
+
+        </aside>
+
     </main>
+
     <footer class="editor-footer">
-      <span id="element-count">0 elementos · 0 relaciones</span>
-      <span id="editor-message" role="status"></span>
-      <span>Guardado manual · UML</span>
+
+        <span id="element-count">
+            0 elementos · 0 relaciones
+        </span>
+
+        <span id="editor-message" role="status"></span>
+
+        <span>Guardado manual · UML</span>
+
     </footer>
-    <dialog id="label-dialog" aria-labelledby="label-dialog-title">
-      <form id="label-form" novalidate>
-        <h2 id="label-dialog-title">Editar texto</h2>
-        <label>
-          Nombre / etiqueta
-          <textarea
-            id="quick-label"
-            rows="4"
-            maxlength="200"
-            autofocus
-          ></textarea>
-        </label>
-        <p class="hint">
-          Puedes dejar vacías las etiquetas opcionales. Ctrl + Enter para
-          aplicar.
-        </p>
-        <p id="label-error" class="message" role="alert"></p>
-        <div class="dialog-actions">
-          <button id="label-cancel" type="button" class="secondary">
-            Cancelar
-          </button>
-          <button type="submit" class="primary">Aplicar</button>
-        </div>
-      </form>
+
+    <dialog
+        id="label-dialog"
+        aria-labelledby="label-dialog-title"
+    >
+
+        <form id="label-form" novalidate>
+
+            <h2 id="label-dialog-title">Editar texto</h2>
+
+            <label>
+
+                Nombre / etiqueta
+
+                <textarea
+                    id="quick-label"
+                    rows="4"
+                    maxlength="200"
+                    autofocus
+                ></textarea>
+
+            </label>
+
+            <p class="hint">
+                Puedes dejar vacías las etiquetas opcionales.
+                Ctrl + Enter para aplicar.
+            </p>
+
+            <p
+                id="label-error"
+                class="message"
+                role="alert"
+            ></p>
+
+            <div class="dialog-actions">
+
+                <button
+                    id="label-cancel"
+                    type="button"
+                    class="secondary"
+                >
+                    Cancelar
+                </button>
+
+                <button type="submit" class="primary">
+                    Aplicar
+                </button>
+
+            </div>
+
+        </form>
+
     </dialog>
-  </body>
+
+</body>
 </html>

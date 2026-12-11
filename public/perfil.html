@@ -1,109 +1,242 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mis diagramas · NexoUML</title>
-    <link rel="stylesheet" href="/css/styles.css" />
+
+    <link rel="stylesheet" href="/css/styles.css">
+
     <script src="/js/common.js" defer></script>
     <script src="/js/profile.js" defer></script>
-  </head>
-  <body class="profile-body">
+</head>
+
+<body class="profile-body">
+
     <header class="topbar">
-      <a class="brand" href="/perfil.html">
-        <span class="brand-mark">N</span>
-        NexoUML<span class="brand-dot">.</span>
-      </a>
-      <div class="top-actions">
-        <span id="user-name" class="muted"></span>
-        <button id="account-btn" class="secondary">Mi cuenta</button>
-        <button id="logout" class="secondary">Cerrar sesión</button>
-      </div>
+
+        <a class="brand" href="/perfil.html">
+            <span class="brand-mark">N</span>
+            NexoUML<span class="brand-dot">.</span>
+        </a>
+
+        <div class="top-actions">
+
+            <span id="user-name" class="muted"></span>
+
+            <button id="account-btn" class="secondary">
+                Mi cuenta
+            </button>
+
+            <button id="logout" class="secondary">
+                Cerrar sesión
+            </button>
+
+        </div>
+
     </header>
+
     <main class="dashboard">
-      <section class="welcome">
-        <div>
-          <div class="eyebrow accent">ESPACIO DE TRABAJO</div>
-          <h1>Mis diagramas</h1>
-          <p class="muted">
-            Crea y administra tus diagramas de componentes UML.
-          </p>
-        </div>
-        <button id="new-diagram" class="primary">＋ Nuevo diagrama</button>
-      </section>
-      <section class="collection">
-        <div class="collection-head">
-          <h2>Proyectos <span id="count" class="count">0</span></h2>
-          <input
-            id="search"
-            type="search"
-            placeholder="Buscar diagrama…"
-            aria-label="Buscar diagrama"
-          />
-        </div>
-        <p id="profile-message" class="message" role="status"></p>
-        <div id="diagram-list" class="diagram-grid"></div>
-        <div id="empty" class="empty hidden">
-          <div class="empty-symbol">▱</div>
-          <h3 id="empty-title">Todavía no hay diagramas</h3>
-          <p id="empty-text" class="muted">
-            Crea tu primer diagrama para comenzar.
-          </p>
-          <button id="empty-new" class="primary">Crear diagrama</button>
-        </div>
-      </section>
+
+        <section class="welcome">
+
+            <div>
+
+                <div class="eyebrow accent">
+                    ESPACIO DE TRABAJO
+                </div>
+
+                <h1>Mis diagramas</h1>
+
+                <p class="muted">
+                    Crea y administra tus diagramas UML
+                    de componentes y casos de uso.
+                </p>
+
+            </div>
+
+            <button id="new-diagram" class="primary">
+                ＋ Nuevo diagrama
+            </button>
+
+        </section>
+
+        <section class="collection">
+
+            <div class="collection-head">
+
+                <h2>
+                    Proyectos
+                    <span id="count" class="count">0</span>
+                </h2>
+
+                <input
+                    id="search"
+                    type="search"
+                    placeholder="Buscar diagrama…"
+                    aria-label="Buscar diagrama"
+                >
+
+            </div>
+
+            <p
+                id="profile-message"
+                class="message"
+                role="status"
+            ></p>
+
+            <div
+                id="diagram-list"
+                class="diagram-grid"
+            ></div>
+
+            <div id="empty" class="empty hidden">
+
+                <div class="empty-symbol">▱</div>
+
+                <h3 id="empty-title">
+                    Todavía no hay diagramas
+                </h3>
+
+                <p id="empty-text" class="muted">
+                    Crea tu primer diagrama para comenzar.
+                </p>
+
+                <button id="empty-new" class="primary">
+                    Crear diagrama
+                </button>
+
+            </div>
+
+        </section>
+
     </main>
+
     <dialog id="new-dialog">
-      <form id="new-form">
-        <h2 id="dialog-title">Nuevo diagrama</h2>
-        <label>
-          Nombre del diagrama
-          <input
-            id="diagram-name"
-            required
-            maxlength="150"
-            placeholder="Ej. Sistema de ventas"
-          />
-        </label>
-        <p id="new-error" class="message" role="alert"></p>
-        <div class="dialog-actions">
-          <button type="button" class="secondary" data-close="new-dialog">
-            Cancelar
-          </button>
-          <button type="submit" class="primary" id="create-submit">
-            Crear
-          </button>
-        </div>
-      </form>
+
+        <form id="new-form">
+
+            <h2 id="dialog-title">Nuevo diagrama</h2>
+
+            <label>
+
+                Nombre del diagrama
+
+                <input
+                    id="diagram-name"
+                    required
+                    maxlength="150"
+                    placeholder="Ej. Sistema de ventas"
+                >
+
+            </label>
+
+            <label>
+
+                Tipo de diagrama
+
+                <select id="diagram-type">
+
+                    <option value="componentes">
+                        Componentes
+                    </option>
+
+                    <option value="casos_uso">
+                        Casos de uso
+                    </option>
+
+                </select>
+
+            </label>
+
+            <p
+                id="new-error"
+                class="message"
+                role="alert"
+            ></p>
+
+            <div class="dialog-actions">
+
+                <button
+                    type="button"
+                    class="secondary"
+                    data-close="new-dialog"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    type="submit"
+                    class="primary"
+                    id="create-submit"
+                >
+                    Crear
+                </button>
+
+            </div>
+
+        </form>
+
     </dialog>
+
     <dialog id="account-dialog">
-      <h2>Mi cuenta</h2>
-      <p id="account-info"></p>
-      <hr />
-      <h3>Eliminar cuenta</h3>
-      <p class="muted">
-        Tu cuenta quedará inactiva y ya no podrás acceder a tus diagramas. Los
-        registros se conservarán. Podrás registrarte de nuevo con el mismo
-        correo, pero será una cuenta nueva sin los diagramas anteriores.
-      </p>
-      <form id="delete-account-form">
-        <label>
-          Confirma tu contraseña
-          <input
-            id="delete-password"
-            type="password"
-            required
-            autocomplete="current-password"
-          />
-        </label>
-        <p id="account-error" class="message" role="alert"></p>
-        <div class="dialog-actions">
-          <button type="button" class="secondary" data-close="account-dialog">
-            Cancelar
-          </button>
-          <button type="submit" class="danger">Eliminar cuenta</button>
-        </div>
-      </form>
+
+        <h2>Mi cuenta</h2>
+
+        <p id="account-info"></p>
+
+        <hr>
+
+        <h3>Eliminar cuenta</h3>
+
+        <p class="muted">
+            Tu cuenta quedará inactiva y ya no podrás
+            acceder a tus diagramas. Los registros se
+            conservarán. Podrás registrarte de nuevo
+            con el mismo correo, pero será una cuenta
+            nueva sin los diagramas anteriores.
+        </p>
+
+        <form id="delete-account-form">
+
+            <label>
+
+                Confirma tu contraseña
+
+                <input
+                    id="delete-password"
+                    type="password"
+                    required
+                    autocomplete="current-password"
+                >
+
+            </label>
+
+            <p
+                id="account-error"
+                class="message"
+                role="alert"
+            ></p>
+
+            <div class="dialog-actions">
+
+                <button
+                    type="button"
+                    class="secondary"
+                    data-close="account-dialog"
+                >
+                    Cancelar
+                </button>
+
+                <button type="submit" class="danger">
+                    Eliminar cuenta
+                </button>
+
+            </div>
+
+        </form>
+
     </dialog>
-  </body>
+
+</body>
 </html>

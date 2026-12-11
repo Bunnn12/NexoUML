@@ -1,7 +1,9 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
+
 const v=require('../src/validation');
 const U=require('../public/js/uml-rules');
+const CU=require('../public/js/usecase-rules');
 
 const n=(id,type,parent=null)=>({
     id,type,parent,
@@ -11,6 +13,10 @@ const n=(id,type,parent=null)=>({
     h:60,
     label:'Integración ñ',
     color:'#ffffff'
+});
+
+const edge=(type,source,target,id='new')=>({
+    id,type,source,target,label:''
 });
 
 const base=()=>({
@@ -30,11 +36,8 @@ const base=()=>({
     }]
 });
 
-const edge=(type,source,target,id='new')=>({
-    id,type,source,target,label:''
-});
-
 test('Valida nombres y correo',()=>{
+
     assert.equal(
         v.string('  María José  ',100,'Nombre'),
         'María José'
@@ -53,6 +56,7 @@ test('Valida nombres y correo',()=>{
 });
 
 test('Valida contraseña sin recortarla',()=>{
+
     assert.equal(
         v.password(' Mi clave larga! '),
         ' Mi clave larga! '
@@ -63,6 +67,7 @@ test('Valida contraseña sin recortarla',()=>{
 });
 
 test('Valida IDs MySQL',()=>{
+
     assert.equal(v.id('15'),15);
 
     for(const x of [
@@ -73,6 +78,7 @@ test('Valida IDs MySQL',()=>{
 });
 
 test('Acepta diagrama y elimina propiedades desconocidas',()=>{
+
     const d=base();
 
     d.nodes[0].extra='foo';
@@ -85,6 +91,7 @@ test('Acepta diagrama y elimina propiedades desconocidas',()=>{
 });
 
 test('Rechaza IDs duplicados y extremos inexistentes',()=>{
+
     let d=base();
 
     d.nodes.push(n('a','note'));
@@ -99,6 +106,7 @@ test('Rechaza IDs duplicados y extremos inexistentes',()=>{
 });
 
 test('Rechaza ensamblaje y padre inválidos',()=>{
+
     let d=base();
 
     d.edges[0].target='c';
@@ -113,6 +121,7 @@ test('Rechaza ensamblaje y padre inválidos',()=>{
 });
 
 test('Rechaza coordenadas y tamaños inválidos',()=>{
+
     let d=base();
 
     d.nodes[0].x=Infinity;
@@ -126,7 +135,8 @@ test('Rechaza coordenadas y tamaños inválidos',()=>{
     assert.throws(()=>v.diagram(d));
 });
 
-test('Permite relaciones distintas, pero no duplicados',()=>{
+test('Permite relaciones distintas, pero no duplicadas',()=>{
+
     const d=base();
 
     d.edges=[
@@ -142,6 +152,7 @@ test('Permite relaciones distintas, pero no duplicados',()=>{
 });
 
 test('Rechaza dependencias a notas y asociaciones a puertos',()=>{
+
     const d=base();
 
     d.nodes.push(
@@ -159,6 +170,7 @@ test('Rechaza dependencias a notas y asociaciones a puertos',()=>{
 });
 
 test('Acepta anotación y realización',()=>{
+
     const d=base();
 
     d.nodes.push(n('note','note'));
@@ -172,6 +184,7 @@ test('Acepta anotación y realización',()=>{
 });
 
 test('Rechaza puerto sin componente y delegación',()=>{
+
     const d=base();
 
     d.nodes.push(n('p','port'));
@@ -186,9 +199,11 @@ test('Rechaza puerto sin componente y delegación',()=>{
 });
 
 test('Permite guardar interfaces independientes',()=>{
+
     const d=base();
 
     d.edges=[];
+
     d.nodes[1].parent=null;
 
     assert.equal(
@@ -203,6 +218,7 @@ test('Permite guardar interfaces independientes',()=>{
 });
 
 test('Valida ensamblajes entre componentes distintos',()=>{
+
     let d=base();
 
     d.nodes[2].parent='c';
@@ -225,6 +241,7 @@ test('Valida ensamblajes entre componentes distintos',()=>{
 });
 
 test('Rechaza relaciones inversas duplicadas',()=>{
+
     let d=base();
 
     d.edges.push(edge('assembly','b','a'));
@@ -242,6 +259,7 @@ test('Rechaza relaciones inversas duplicadas',()=>{
 });
 
 test('Valida ubicación del puerto en el borde',()=>{
+
     const d=base();
 
     d.nodes.push({
@@ -257,6 +275,7 @@ test('Valida ubicación del puerto en el borde',()=>{
 });
 
 test('Acepta nombres válidos con Unicode',()=>{
+
     for(const x of [
         'María José',
         'De la Cruz',
@@ -277,6 +296,7 @@ test('Acepta nombres válidos con Unicode',()=>{
 });
 
 test('Rechaza nombres inválidos',()=>{
+
     for(const x of [
         null,
         '',
@@ -299,6 +319,7 @@ test('Rechaza nombres inválidos',()=>{
 });
 
 test('Valida correos electrónicos',()=>{
+
     assert.equal(
         v.email('  A.B+test@Ejemplo.mx  '),
         'a.b+test@ejemplo.mx'
@@ -323,12 +344,13 @@ test('Valida correos electrónicos',()=>{
 });
 
 test('Contraseña de mínimo 6 caracteres',()=>{
+
     for(const x of [
         'Abcde!',
         'Ábcde!',
         'Abcdé#',
         'Abc !d',
-        'A!'+ 'ñ'.repeat(126)
+        'A!'+'ñ'.repeat(126)
     ]){
         assert.equal(v.password(x),x);
     }
@@ -344,7 +366,7 @@ test('Contraseña de mínimo 6 caracteres',()=>{
         'Abcde ',
         'Abcde1',
         'Abcde!\n',
-        'A!'+ 'a'.repeat(127)
+        'A!'+'a'.repeat(127)
     ]){
         assert.throws(
             ()=>v.password(x),
@@ -353,7 +375,8 @@ test('Contraseña de mínimo 6 caracteres',()=>{
     }
 });
 
-test('Conserva anclajes y admite diagramas anteriores',()=>{
+test('Conserva anclajes de componentes',()=>{
+
     const d=base();
 
     d.edges=[{
@@ -362,10 +385,7 @@ test('Conserva anclajes y admite diagramas anteriores',()=>{
         targetAnchor:{x:.6,y:0}
     }];
 
-    assert.deepEqual(
-        v.diagram(d).edges,
-        d.edges
-    );
+    assert.deepEqual(v.diagram(d).edges,d.edges);
 
     delete d.edges[0].sourceAnchor;
 
@@ -376,6 +396,7 @@ test('Conserva anclajes y admite diagramas anteriores',()=>{
 });
 
 test('Rechaza anclajes inválidos',()=>{
+
     const d=base();
 
     d.edges=[{
@@ -394,4 +415,177 @@ test('Rechaza anclajes inválidos',()=>{
     a.edges[0].sourceAnchor={x:1,y:0};
 
     assert.throws(()=>v.diagram(a),/Anclaje/);
+});
+
+// Pruebas de diagramas de casos de uso.
+
+const usecases=()=>({
+
+    version:1,
+
+    tipo:'casos_uso',
+
+    nodes:[
+
+        {
+            ...n('actor','actor'),
+            x:0,y:0,w:80,h:110,
+            label:'Cliente'
+        },
+
+        {
+            ...n('a','usecase'),
+            x:150,y:60,w:160,h:76,
+            label:'Comprar'
+        },
+
+        {
+            ...n('b','usecase'),
+            x:150,y:160,w:160,h:76,
+            label:'Pagar'
+        },
+
+        {
+            ...n('s','system'),
+            x:100,y:0,w:300,h:300,
+            label:'Tienda'
+        }
+    ],
+
+    edges:[]
+});
+
+test('CU: conserva tipo y relaciones válidas',()=>{
+
+    const d=usecases();
+
+    d.edges=[
+        edge('association','actor','a','x'),
+        edge('include','a','b','y'),
+        edge('extend','b','a','z')
+    ];
+
+    assert.equal(v.diagram(d).tipo,'casos_uso');
+
+    assert.equal(
+        CU.diagramIssue(d,{complete:true}),
+        null
+    );
+});
+
+test('CU: rechaza elementos y relaciones incompatibles',()=>{
+
+    const d=usecases();
+
+    d.nodes[0].type='component';
+
+    assert.throws(()=>v.diagram(d));
+
+    d.nodes[0].type='actor';
+
+    d.edges=[edge('include','actor','a')];
+
+    assert.throws(()=>v.diagram(d));
+
+    d.edges=[edge('association','a','b')];
+
+    assert.throws(()=>v.diagram(d));
+});
+
+test('CU: generalización y ciclos',()=>{
+
+    const d=usecases();
+
+    d.edges=[
+        edge('generalization','a','b','x')
+    ];
+
+    assert.equal(v.diagram(d).edges.length,1);
+
+    d.edges.push(
+        edge('generalization','b','a','y')
+    );
+
+    assert.throws(()=>v.diagram(d),/ciclos/);
+
+    d.edges=[
+        edge('include','a','b','x'),
+        edge('include','b','a','y')
+    ];
+
+    assert.throws(()=>v.diagram(d),/ciclos/);
+});
+
+test('CU: rechaza duplicados y autorrelaciones',()=>{
+
+    const d=usecases();
+
+    d.edges=[
+        edge('association','actor','a','x'),
+        edge('association','a','actor','y')
+    ];
+
+    assert.throws(()=>v.diagram(d),/ya existe/);
+
+    d.edges=[edge('include','a','a')];
+
+    assert.throws(()=>v.diagram(d));
+});
+
+test('CU: valida límites del sistema al exportar',()=>{
+
+    const d=usecases();
+
+    d.nodes[0].x=200;
+
+    assert.equal(v.diagram(d).nodes.length,4);
+
+    assert.match(
+        CU.diagramIssue(d,{complete:true}),
+        /fuera/
+    );
+
+    d.nodes[0].x=0;
+
+    d.nodes[1].x=20;
+
+    assert.match(
+        CU.diagramIssue(d,{complete:true}),
+        /dentro/
+    );
+
+    d.nodes.push({
+        ...d.nodes[3],
+        id:'s2'
+    });
+
+    assert.throws(
+        ()=>v.diagram(d),
+        /un límite/
+    );
+});
+
+test('CU: valida anclajes elípticos y tipo',()=>{
+
+    const d=usecases();
+
+    d.edges=[{
+
+        ...edge('include','a','b'),
+
+        sourceAnchor:{x:1,y:.5},
+
+        targetAnchor:{x:.5,y:0}
+    }];
+
+    assert.deepEqual(v.diagram(d).edges,d.edges);
+
+    d.edges[0].targetAnchor={x:0,y:0};
+
+    assert.throws(()=>v.diagram(d),/borde/);
+
+    assert.throws(()=>v.diagram({
+        ...d,
+        tipo:'otro'
+    }));
 });
